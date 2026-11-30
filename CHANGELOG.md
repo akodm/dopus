@@ -4,6 +4,8 @@
 
 - The chat says why a request failed: new labels `signIn` (401), `forbidden` (403) and `rateLimited` (429), next to
   `tooLong` (413) and `error` (anything else). English defaults; pass your own in `labels`.
+- Every default dopus ships is English: the chat labels, the server's messages, the prompts, and now also the example
+  locale note in the `agent/prompts/app.ts` that `init` writes (it was Korean).
 - `DEFAULT_LABELS` is exported from `dopus/react`, so an app can list every key it may translate. dopus still ships no
   translations: README "Translating the chat" shows how to pass an i18n library's strings.
 

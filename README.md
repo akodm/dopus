@@ -627,11 +627,11 @@ export default async function Layout({ children, params }: LayoutProps<'/[lang]'
       {children}
       <AgentWidget
         labels={{
-          title: i18n._(msg`AI 어시스턴트`),
-          placeholder: i18n._(msg`무엇이든 물어보세요…`),
-          send: i18n._(msg`보내기`),
-          approve: i18n._(msg`승인`),
-          decline: i18n._(msg`거절`),
+          title: i18n._(msg`Assistant`),
+          placeholder: i18n._(msg`Ask anything…`),
+          send: i18n._(msg`Send`),
+          approve: i18n._(msg`Approve`),
+          decline: i18n._(msg`Decline`),
           // ...any other key
         }}
       />
@@ -916,7 +916,7 @@ dopus builds the system prompt in four layers, ordered from stable to volatile s
 3. **App context**: `agent/prompts/app.ts`, a description of your service. You write this.
 4. **Runtime**: per-request facts. These are the browser's `locale` and `page`, plus whatever `runtime` returns.
 
-Write your prompts once, in one language. The agent answers in the request's locale. For per-language tone or terminology, add short notes to `locales` (`{ ko: '존댓말을 사용하세요.' }`). Only the note that matches the request locale is included.
+Write your prompts once, in one language. The agent answers in the request's locale. For per-language tone or terminology, add short notes to `locales` (`{ ko: 'Use polite, formal speech.' }`). Only the note that matches the request locale is included.
 
 Anthropic gets an explicit cache breakpoint after layer 3. OpenAI and Gemini cache prompt prefixes automatically.
 

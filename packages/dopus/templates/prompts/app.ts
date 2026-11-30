@@ -16,5 +16,5 @@ export default appPrompt
 
 /** Optional notes per language (tone, terminology). The one matching the request locale is used. */
 export const locales: Record<string, string> = {
-  // ko: '존댓말을 사용하고, "주문"과 "발주"를 구분해서 쓰세요.',
+  // ko: 'Use polite, formal speech. Keep "order" and "purchase order" as two different terms.',
 }
