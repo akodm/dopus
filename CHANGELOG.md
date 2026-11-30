@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.2 — 2026-11-30
 
 - The chat says why a request failed: new labels `signIn` (401), `forbidden` (403) and `rateLimited` (429), next to
   `tooLong` (413) and `error` (anything else). English defaults; pass your own in `labels`.
