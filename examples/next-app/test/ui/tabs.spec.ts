@@ -24,6 +24,13 @@ async function send(page: Page, text: string) {
 }
 
 const chat = (page: Page) => page.locator('.dopus-chat')
+
+/** Reloads the page. A reply's refresh of the page may still be in flight; Firefox then aborts the reload, so retry. */
+async function reload(page: Page) {
+  await expect(async () => {
+    await page.reload()
+  }).toPass({ timeout: 5_000 })
+}
 const approve = (page: Page) => chat(page).getByRole('button', { name: 'Approve', exact: true })
 
 /** Chrome's "Duplicate tab" copies the tab's sessionStorage into the new tab. */
@@ -64,11 +71,11 @@ test('each tab keeps its own conversation', async ({ context, baseURL }) => {
   await expect(chat(b).getByText('✓ List my orders')).toBeVisible()
 
   // Each tab's reload brings back its own conversation only.
-  await a.reload()
+  await reload(a)
   await a.getByRole('button', { name: 'Open assistant' }).click()
   await expect(chat(a).getByText('who am I', { exact: true })).toBeVisible()
   await expect(chat(a).getByText('list my orders', { exact: true })).toHaveCount(0)
-  await b.reload()
+  await reload(b)
   await b.getByRole('button', { name: 'Open assistant' }).click()
   await expect(chat(b).getByText('list my orders', { exact: true })).toBeVisible()
   await expect(chat(b).getByText('who am I', { exact: true })).toHaveCount(0)

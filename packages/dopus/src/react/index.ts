@@ -5,7 +5,7 @@ export {
   type AgentChatHistory,
   type AgentChatProps,
 } from './chat.js'
-export type { AgentChatLabels } from './labels.js'
+export { type AgentChatLabels, DEFAULT_LABELS } from './labels.js'
 export {
   type ChatContext,
   type ChatPart,

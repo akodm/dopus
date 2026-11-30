@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The chat says why a request failed: new labels `signIn` (401), `forbidden` (403) and `rateLimited` (429), next to
+  `tooLong` (413) and `error` (anything else). English defaults; pass your own in `labels`.
+- `DEFAULT_LABELS` is exported from `dopus/react`, so an app can list every key it may translate. dopus still ships no
+  translations: README "Translating the chat" shows how to pass an i18n library's strings.
+
 ## 0.6.1 — 2026-11-23
 
 0.6.0 was tagged but never published: its release run stopped before npm (the workflow did not install the Firefox

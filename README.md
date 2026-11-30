@@ -608,6 +608,50 @@ disappear, not to run without a card.
 Plugins can hold state (`attachments()` holds the picked files). Create the list once: at module scope, or per mount
 with `useState(() => [...])`, and per user if files picked but not sent must not carry over to the next user.
 
+### Translating the chat
+
+dopus ships English strings only and no translations. Every string the chat shows is a key of `labels`; pass your
+i18n library's strings for any of them (the rest stay English). `DEFAULT_LABELS` from `dopus/react` lists them all.
+
+```tsx
+// app/[lang]/layout.tsx, with Lingui (next-intl, i18next... work the same way: pass the translated strings)
+import { msg } from '@lingui/core/macro'
+import { AgentWidget } from '@/components/agent/agent-chat'
+import { initLingui } from '@/lib/i18n/server' // your Lingui setup
+
+export default async function Layout({ children, params }: LayoutProps<'/[lang]'>) {
+  const { lang } = await params
+  const i18n = await initLingui(lang)
+  return (
+    <>
+      {children}
+      <AgentWidget
+        labels={{
+          title: i18n._(msg`AI 어시스턴트`),
+          placeholder: i18n._(msg`무엇이든 물어보세요…`),
+          send: i18n._(msg`보내기`),
+          approve: i18n._(msg`승인`),
+          decline: i18n._(msg`거절`),
+          // ...any other key
+        }}
+      />
+    </>
+  )
+}
+```
+
+| Keys                                                                                                | Where they show                                           |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `title`, `placeholder`, `send`, `stop`, `newChat`, `thinking`                                       | The panel and the composer                                |
+| `open`, `close`, `unread`                                                                           | The widget's launcher (also read by screen readers)       |
+| `error`, `retry`, `tooLong`, `signIn`, `forbidden`, `rateLimited`                                   | When a request fails (500 and others, 413, 401, 403, 429) |
+| `needsApproval`, `approve`, `decline`, `approved`, `declined`, `notRun`, `approveAll`, `declineAll` | `approvals()` cards                                       |
+| `running`, `failed`, `details`, `jobRunning`, `jobDone`                                             | `toolLog()` lines and background jobs                     |
+| `attach`, `removeFile`, `uploading`, `uploadFailed`, `fileTooLarge`, `tooManyFiles`                 | `attachments()`                                           |
+
+Tool lines show the tool's name humanized (`cancelOrder` → "Cancel order"); `toolLog({ title })` gives them your own
+names. The model's replies follow the user's language by themselves (the browser's locale is sent with each request).
+
 ### toolLog
 
 ```ts
@@ -945,7 +989,7 @@ defineAgent({
   reply; queue the write if that matters.
 - `usage.cachedInputTokens` shows prompt caching at work. In the demo task board with Claude, about 90% of input tokens
   were cache reads.
-- The chat UI shows a generic error for a 429. Pass your own `labels.error` if you want different wording.
+- The chat UI shows `labels.rateLimited` for a 429 ("Too many requests. Try again in a moment."), with a Retry button.
 
 ## Hosting
 

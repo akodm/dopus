@@ -1,4 +1,7 @@
-/** Every string the chat shows. The shell's and the stock plugins' defaults live here, in one place. */
+/**
+ * Every string the chat shows, in English. dopus ships no translations: pass `labels` with your i18n library's strings
+ * (any subset; the rest stay English). The shell's and the stock plugins' defaults live here, in one place.
+ */
 export const DEFAULT_LABELS = {
   title: 'Assistant',
   placeholder: 'Ask anything…',
@@ -7,6 +10,13 @@ export const DEFAULT_LABELS = {
   retry: 'Retry',
   newChat: 'New chat',
   tooLong: 'Too long to send. Start a new chat or shorten your message.',
+  /** The route answered 401: not signed in (e.g. `requireUser`). */
+  signIn: 'Sign in to use the assistant.',
+  /** The route answered 403: no access, or a request from another site. */
+  forbidden: "You don't have access to the assistant.",
+  /** The route answered 429, e.g. from your rate limit in `beforeRequest`. */
+  rateLimited: 'Too many requests. Try again in a moment.',
+  /** Any other failure. */
   error: 'Something went wrong.',
   thinking: 'Thinking…',
   running: 'Running',

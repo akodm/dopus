@@ -87,6 +87,21 @@ export interface AgentChannel {
 
 const NO_PLUGINS: readonly ChatPlugin[] = []
 
+/**
+ * What the chat says when the route refuses a request, by its status. 413: the history is over the size limit, so
+ * retrying cannot help and a new chat is offered. Exported for tests.
+ */
+export function errorNotice(status: number | undefined): {
+  label: 'tooLong' | 'signIn' | 'forbidden' | 'rateLimited' | 'error'
+  action: 'newChat' | 'retry'
+} {
+  if (status === 413) return { label: 'tooLong', action: 'newChat' }
+  if (status === 401) return { label: 'signIn', action: 'retry' }
+  if (status === 403) return { label: 'forbidden', action: 'retry' }
+  if (status === 429) return { label: 'rateLimited', action: 'retry' }
+  return { label: 'error', action: 'retry' }
+}
+
 type DraftState = { hasContent?: boolean; blocked?: boolean }
 
 function isJobNotice(message: UIMessage) {
@@ -428,8 +443,7 @@ export function AgentChat({
     )
   }
 
-  // The route answers 413 when the history is over its size limit; retrying cannot help then.
-  const tooLong = (error as { statusCode?: number } | undefined)?.statusCode === 413
+  const notice = errorNotice((error as { statusCode?: number } | undefined)?.statusCode)
 
   return (
     <section
@@ -483,13 +497,13 @@ export function AgentChat({
         {status === 'submitted' && <div className="dopus-thinking">{labels.thinking}</div>}
         {error && (
           <div className="dopus-error" role="alert">
-            {tooLong ? labels.tooLong : labels.error}{' '}
+            {labels[notice.label]}{' '}
             <button
               type="button"
               className="dopus-link"
-              onClick={() => (tooLong ? newChat() : regenerate())}
+              onClick={() => (notice.action === 'newChat' ? newChat() : regenerate())}
             >
-              {tooLong ? labels.newChat : labels.retry}
+              {notice.action === 'newChat' ? labels.newChat : labels.retry}
             </button>
           </div>
         )}

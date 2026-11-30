@@ -245,3 +245,29 @@ describe('AgentChat', () => {
     expect(html).toContain('class="dopus-suggestion"')
   })
 })
+
+describe('errorNotice', () => {
+  it('picks the label for the status the route answered', async () => {
+    const { errorNotice } = await import('../src/react/chat.js')
+    expect(errorNotice(413)).toEqual({ label: 'tooLong', action: 'newChat' })
+    expect(errorNotice(401)).toEqual({ label: 'signIn', action: 'retry' })
+    expect(errorNotice(403)).toEqual({ label: 'forbidden', action: 'retry' })
+    expect(errorNotice(429)).toEqual({ label: 'rateLimited', action: 'retry' })
+    for (const status of [500, 502, 400, undefined]) {
+      expect(errorNotice(status)).toEqual({ label: 'error', action: 'retry' })
+    }
+  })
+
+  it('has an English default for every label it can pick', async () => {
+    for (const key of ['tooLong', 'signIn', 'forbidden', 'rateLimited', 'error'] as const) {
+      expect(DEFAULT_LABELS[key]).toMatch(/\w/)
+    }
+  })
+})
+
+describe('dopus/react exports', () => {
+  it('exports DEFAULT_LABELS, so an app can see every key to translate', async () => {
+    const react = await import('../src/react/index.js')
+    expect(react.DEFAULT_LABELS).toBe(DEFAULT_LABELS)
+  })
+})

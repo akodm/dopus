@@ -16,6 +16,13 @@ async function send(page: Page, text: string) {
 }
 
 const chat = (page: Page) => page.locator('.dopus-chat')
+
+/** Reloads the page. A reply's refresh of the page may still be in flight; Firefox then aborts the reload, so retry. */
+async function reload(page: Page) {
+  await expect(async () => {
+    await page.reload()
+  }).toPass({ timeout: 5_000 })
+}
 const order = (page: Page, id: string) => page.locator('main li', { hasText: `${id} ·` })
 
 test.describe('approvals', () => {
@@ -95,7 +102,10 @@ test.describe('background jobs', () => {
     await send(page, 'export my orders')
     await expect(chat(page).getByText('Working in the background: Start export')).toBeVisible()
     // Leave before the job finishes (1.5 s) and come back after: no doorbell rang while the page was gone.
-    await page.goto('about:blank')
+    // The reply's own refresh of the page can still be in flight (Firefox then aborts the navigation): retry it.
+    await expect(async () => {
+      await page.goto('about:blank')
+    }).toPass({ timeout: 5_000 })
     await page.waitForTimeout(2_500)
     await page.goto('/')
     await page.getByRole('button', { name: 'Open assistant' }).click()
@@ -126,13 +136,13 @@ test.describe('chat history (the example keeps it in sessionStorage, per user)',
     await send(page, 'who am I')
     await expect(chat(page).getByText('✓ Get current user')).toBeVisible()
 
-    await page.reload()
+    await reload(page)
     await page.getByRole('button', { name: 'Open assistant' }).click()
     await expect(chat(page).getByText('who am I')).toBeVisible()
     await expect(chat(page).getByText('✓ Get current user')).toBeVisible()
 
     await chat(page).getByRole('button', { name: 'New chat' }).click()
-    await page.reload()
+    await reload(page)
     await page.getByRole('button', { name: 'Open assistant' }).click()
     await expect(chat(page).locator('.dopus-message')).toHaveCount(0)
   })
@@ -143,7 +153,7 @@ test.describe('chat history (the example keeps it in sessionStorage, per user)',
     await expect(chat(page).getByText('✓ Get current user')).toBeVisible()
 
     await page.context().addCookies([{ name: 'session', value: 'bob', url: baseURL ?? '' }])
-    await page.reload()
+    await reload(page)
     await page.getByRole('button', { name: 'Open assistant' }).click()
     await expect(chat(page).locator('.dopus-message')).toHaveCount(0)
   })
@@ -165,6 +175,23 @@ test.describe('request checks the route relies on', () => {
 })
 
 test.describe('chat basics', () => {
+  for (const [status, text] of [
+    [401, 'Sign in to use the assistant.'],
+    [403, "You don't have access to the assistant."],
+    [429, 'Too many requests. Try again in a moment.'],
+    [500, 'Something went wrong.'],
+  ] as const) {
+    test(`a ${status} from the route shows its own label`, async ({ page, baseURL }) => {
+      await page.route('**/api/agent', (route) =>
+        route.fulfill({ status, contentType: 'application/json', body: '{"error":"x"}' }),
+      )
+      await openChat(page, baseURL)
+      await send(page, 'hello')
+      await expect(chat(page).getByRole('alert')).toContainText(text)
+      await expect(chat(page).getByRole('button', { name: 'Retry' })).toBeVisible()
+    })
+  }
+
   test('an over-long message offers a new chat, which clears the conversation', async ({
     page,
     baseURL,
